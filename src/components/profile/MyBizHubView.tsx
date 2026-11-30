@@ -144,6 +144,19 @@ export default function MyBizHubView({ userId, username, isPro }: MyBizHubViewPr
   // Modal control
   const [sellModalOpen, setSellModalOpen] = useState<boolean>(false);
   const [sellModalTab, setSellModalTab] = useState<0 | 1>(0);
+  const [editingItem, setEditingItem] = useState<any | null>(null);
+
+  const handleOpenEdit = (item: any, tab: 0 | 1) => {
+    setEditingItem(item);
+    setSellModalTab(tab);
+    setSellModalOpen(true);
+  };
+
+  const handleOpenAdd = (tab: 0 | 1) => {
+    setEditingItem(null);
+    setSellModalTab(tab);
+    setSellModalOpen(true);
+  };
 
   const loadBizData = useCallback(async (selectedFilter: DateFilterOption = 'all_time') => {
     if (!userId) return;
@@ -867,10 +880,13 @@ export default function MyBizHubView({ userId, username, isPro }: MyBizHubViewPr
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {products.map((p) => {
                   const image = Array.isArray(p.images) && p.images.length > 0 ? p.images[0] : p.image;
+                  const isPublished = p.isActive !== false && p.isActive !== 0 && p.isActive !== 'false' && p.status !== 'draft' && p.status !== 'inactive';
                   return (
                     <div
                       key={p.id}
-                      className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex flex-col justify-between group hover:border-slate-300 transition-all"
+                      className={`bg-white rounded-2xl border p-4 shadow-xs flex flex-col justify-between group transition-all ${
+                        isPublished ? 'border-slate-200/80 hover:border-slate-300' : 'border-amber-200 bg-amber-50/20'
+                      }`}
                     >
                       <div>
                         <div className="aspect-video w-full rounded-xl bg-slate-100 overflow-hidden mb-3 relative">
@@ -881,11 +897,25 @@ export default function MyBizHubView({ userId, username, isPro }: MyBizHubViewPr
                               <Package className="w-8 h-8" />
                             </div>
                           )}
-                          <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold">
-                            Qty: {p.quantity || 1}
-                          </span>
+                          <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                            {!isPublished && (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+                                Unpublished
+                              </span>
+                            )}
+                            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold">
+                              Qty: {p.quantity || 1}
+                            </span>
+                          </div>
                         </div>
-                        <h4 className="font-bold text-slate-900 text-sm line-clamp-1">{p.name}</h4>
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="font-bold text-slate-900 text-sm line-clamp-1">{p.name}</h4>
+                          {!isPublished && (
+                            <span className="shrink-0 text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">
+                              Draft / Inactive
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs text-slate-500 line-clamp-2 mt-1">
                           {p.description || 'No description provided'}
                         </p>
@@ -896,6 +926,13 @@ export default function MyBizHubView({ userId, username, isPro }: MyBizHubViewPr
                           {formatCurrency(p.price, p.currency || currencySymbol)}
                         </span>
                         <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEdit(p, 0)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+                          >
+                            Edit
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteProduct(p.id)}
@@ -934,10 +971,13 @@ export default function MyBizHubView({ userId, username, isPro }: MyBizHubViewPr
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {services.map((s) => {
                 const image = Array.isArray(s.images) && s.images.length > 0 ? s.images[0] : s.image;
+                const isPublished = s.isActive !== false && s.isActive !== 0 && s.isActive !== 'false' && s.status !== 'draft' && s.status !== 'inactive';
                 return (
                   <div
                     key={s.id}
-                    className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex flex-col justify-between group hover:border-slate-300 transition-all"
+                    className={`bg-white rounded-2xl border p-4 shadow-xs flex flex-col justify-between group transition-all ${
+                      isPublished ? 'border-slate-200/80 hover:border-slate-300' : 'border-amber-200 bg-amber-50/20'
+                    }`}
                   >
                     <div>
                       <div className="aspect-video w-full rounded-xl bg-slate-100 overflow-hidden mb-3 relative">
@@ -948,11 +988,25 @@ export default function MyBizHubView({ userId, username, isPro }: MyBizHubViewPr
                             <Wrench className="w-8 h-8" />
                           </div>
                         )}
-                        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-blue-600/90 text-white text-[10px] font-bold">
-                          Service
-                        </span>
+                        <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                          {!isPublished && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+                              Unpublished
+                            </span>
+                          )}
+                          <span className="px-2 py-0.5 rounded-full bg-blue-600/90 text-white text-[10px] font-bold">
+                            Service
+                          </span>
+                        </div>
                       </div>
-                      <h4 className="font-bold text-slate-900 text-sm line-clamp-1">{s.name}</h4>
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-bold text-slate-900 text-sm line-clamp-1">{s.name}</h4>
+                        {!isPublished && (
+                          <span className="shrink-0 text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">
+                            Draft / Inactive
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-slate-500 line-clamp-2 mt-1">
                         {s.description || 'No description provided'}
                       </p>
@@ -963,6 +1017,13 @@ export default function MyBizHubView({ userId, username, isPro }: MyBizHubViewPr
                         {formatCurrency(s.price, s.currency || currencySymbol)}
                       </span>
                       <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(s, 1)}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+                        >
+                          Edit
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteService(s.id)}
@@ -1184,13 +1245,18 @@ export default function MyBizHubView({ userId, username, isPro }: MyBizHubViewPr
       )}
 
       {/* ============================================================== */}
-      {/* SELL OPTIONS MODAL (PRODUCT / SERVICE CREATION)                 */}
+      {/* SELL OPTIONS MODAL (PRODUCT / SERVICE CREATION & EDITING)       */}
       {/* ============================================================== */}
       <SellOptionsModal
         isOpen={sellModalOpen}
         initialTab={sellModalTab}
-        onClose={() => setSellModalOpen(false)}
+        editItem={editingItem}
+        onClose={() => {
+          setSellModalOpen(false);
+          setEditingItem(null);
+        }}
         onSuccess={() => {
+          setEditingItem(null);
           loadBizData(dateFilter);
         }}
       />

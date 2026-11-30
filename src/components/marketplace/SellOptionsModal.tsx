@@ -28,6 +28,7 @@ interface CreateListingModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTab?: 0 | 1;
+  editItem?: any | null;
   onSuccess?: () => void;
 }
 
@@ -54,6 +55,7 @@ export default function CreateListingModal({
   isOpen,
   onClose,
   initialTab = 0,
+  editItem = null,
   onSuccess,
 }: CreateListingModalProps) {
   const [currentTab, setCurrentTab] = useState<0 | 1>(initialTab);
@@ -70,6 +72,7 @@ export default function CreateListingModal({
   const [description, setDescription] = useState<string>('');
   const [images, setImages] = useState<string[]>([]);
   const [shouldBoost, setShouldBoost] = useState<boolean>(false);
+  const [isActive, setIsActive] = useState<boolean>(true);
 
   // Product specific
   const [quantity, setQuantity] = useState<string>('1');
@@ -82,9 +85,35 @@ export default function CreateListingModal({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    setCurrentTab(initialTab);
-    resetForm();
-  }, [initialTab, isOpen]);
+    if (editItem) {
+      const isService = editItem.itemType === 'service' || editItem.serviceType || editItem.serviceDuration;
+      setCurrentTab(isService ? 1 : 0);
+      setTitle(editItem.name || editItem.title || '');
+      setPrice(String(editItem.price || ''));
+      setDiscount(editItem.discount ? String(editItem.discount) : '');
+      setCurrency(editItem.currency || 'USD');
+      setCategory(editItem.category || '');
+      setLocation(editItem.location || '');
+      setDescription(editItem.description || '');
+      const rawImgs = Array.isArray(editItem.images) && editItem.images.length > 0
+        ? editItem.images
+        : editItem.image
+        ? [editItem.image]
+        : typeof editItem.images === 'string' && editItem.images
+        ? editItem.images.split(';')
+        : [];
+      setImages(rawImgs);
+      setShouldBoost(Boolean(editItem.promote));
+      setIsActive(editItem.isActive !== false && editItem.isActive !== 0 && editItem.isActive !== 'false');
+      setQuantity(String(editItem.quantity || '1'));
+      setDeliveryDays(editItem.deliveryDuration || editItem.deliveryMethod || '3-5');
+      setDurationMinutes(String(editItem.serviceDuration || '60'));
+      setServiceType(editItem.serviceType || 'One-time');
+    } else {
+      setCurrentTab(initialTab);
+      resetForm();
+    }
+  }, [initialTab, isOpen, editItem]);
 
   const resetForm = () => {
     setTitle('');
@@ -96,6 +125,7 @@ export default function CreateListingModal({
     setDescription('');
     setImages([]);
     setShouldBoost(false);
+    setIsActive(true);
     setQuantity('1');
     setDeliveryDays('3-5');
     setDurationMinutes('60');
@@ -187,7 +217,7 @@ export default function CreateListingModal({
       const numericDiscount = discount ? parseFloat(discount) : 0;
 
       if (currentTab === 0) {
-        // PRODUCT LISTING: POST /goods
+        // PRODUCT LISTING: POST /goods or PUT /goods/:id
         const productPayload = {
           userId: uid,
           shopId: shopId,
@@ -201,22 +231,25 @@ export default function CreateListingModal({
           image: images[0] || 'https://placehold.co/600x600/F21C29/FFFFFF?text=Product',
           images: images.length > 0 ? images : ['https://placehold.co/600x600/F21C29/FFFFFF?text=Product'],
           itemType: 'product',
-          isActive: true,
+          isActive: isActive,
           quantity: parseInt(quantity) || 1,
           deliveryDuration: deliveryDays,
           promote: shouldBoost,
         };
 
-        const res = await apiClient.post('/goods', productPayload);
+        const res = editItem?.id
+          ? await apiClient.put(`/goods/${editItem.id}`, productPayload)
+          : await apiClient.post('/goods', productPayload);
+
         if (res.data?.success || res.status === 200 || res.status === 201) {
-          toast.success('Product listing published successfully!');
+          toast.success(editItem ? 'Product listing updated successfully!' : 'Product listing published successfully!');
           if (onSuccess) onSuccess();
           onClose();
         } else {
-          throw new Error(res.data?.error || res.data?.message || 'Failed to create product listing.');
+          throw new Error(res.data?.error || res.data?.message || 'Failed to save product listing.');
         }
       } else {
-        // SERVICE LISTING: POST /services
+        // SERVICE LISTING: POST /services or PUT /services/:id
         const servicePayload = {
           userId: uid,
           shopId: shopId,
@@ -230,19 +263,22 @@ export default function CreateListingModal({
           image: images[0] || 'https://placehold.co/600x600/F21C29/FFFFFF?text=Service',
           images: images.length > 0 ? images : ['https://placehold.co/600x600/F21C29/FFFFFF?text=Service'],
           itemType: 'service',
-          isActive: true,
+          isActive: isActive,
           serviceDuration: parseInt(durationMinutes) || 60,
           serviceType: serviceType,
           promote: shouldBoost,
         };
 
-        const res = await apiClient.post('/services', servicePayload);
+        const res = editItem?.id
+          ? await apiClient.put(`/services/${editItem.id}`, servicePayload)
+          : await apiClient.post('/services', servicePayload);
+
         if (res.data?.success || res.status === 200 || res.status === 201) {
-          toast.success('Service listing published successfully!');
+          toast.success(editItem ? 'Service listing updated successfully!' : 'Service listing published successfully!');
           if (onSuccess) onSuccess();
           onClose();
         } else {
-          throw new Error(res.data?.error || res.data?.message || 'Failed to create service listing.');
+          throw new Error(res.data?.error || res.data?.message || 'Failed to save service listing.');
         }
       }
     } catch (err: any) {
@@ -571,7 +607,33 @@ export default function CreateListingModal({
             )}
           </div>
 
-          {/* 7. Boost / Promotion Toggle */}
+          {/* 7. Active / Published Status Toggle */}
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${isActive ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-200 text-slate-500'}`}>
+                <Tag className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="font-extrabold text-slate-900 text-xs">
+                  {isActive ? 'Published / Active' : 'Unpublished / Draft'}
+                </h4>
+                <p className="text-[11px] text-slate-500">
+                  {isActive ? 'Visible to guests and customers in Biz-Center' : 'Hidden from customers; only visible to you in your dashboard'}
+                </p>
+              </div>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isActive}
+                onChange={(e) => setIsActive(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+            </label>
+          </div>
+
+          {/* 8. Boost / Promotion Toggle */}
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -605,10 +667,10 @@ export default function CreateListingModal({
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Publishing Listing...</span>
+                  <span>{editItem ? 'Saving Changes...' : 'Publishing Listing...'}</span>
                 </>
               ) : (
-                <span>Publish Listing Now</span>
+                <span>{editItem ? 'Save & Update Listing' : 'Publish Listing'}</span>
               )}
             </button>
           </div>
