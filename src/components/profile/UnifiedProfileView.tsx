@@ -257,6 +257,29 @@ export default function UnifiedProfileView({ initialUsername, initialUid }: Prof
             }
           } catch {}
         }
+
+        // If user not found yet, check if the parameter is a shop name/slug (e.g. /profile/folksfield-global)
+        if (!fetchedUser) {
+          try {
+            const shopRes = await apiClient.get(`/shops/${encodeURIComponent(cleanName)}`);
+            const shopData = shopRes.data?.data || shopRes.data;
+            if (shopData && shopData.id) {
+              setUserShop(shopData);
+              if (shopData.user && isValidUserObj(shopData.user)) {
+                fetchedUser = shopData.user;
+              } else if (shopData.userId) {
+                try {
+                  const ownerRes = await apiClient.get(`/users/${encodeURIComponent(shopData.userId)}`);
+                  const ownerData = ownerRes.data?.data || ownerRes.data;
+                  if (isValidUserObj(ownerData)) fetchedUser = ownerData;
+                } catch {}
+              }
+              if (!fetchedUser) {
+                fetchedUser = { uid: shopData.userId, name: shopData.name, username: cleanName };
+              }
+            }
+          } catch {}
+        }
       }
 
       // 3. Fallback: Authenticated user's own profile

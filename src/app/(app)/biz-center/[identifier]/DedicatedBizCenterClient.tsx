@@ -138,8 +138,8 @@ export default function DedicatedBizCenterClient({
           } catch {}
         }
 
-        // 5. Try resolving directly as user id fallback
-        if (!resolvedShop && !resolvedUser) {
+        // 5. Try resolving directly as user id fallback (only if not a hyphenated shop-name slug)
+        if (!resolvedShop && !resolvedUser && !cleanIdentifier.includes('-')) {
           try {
             const res = await apiClient.get(`/users/${encodeURIComponent(cleanIdentifier)}`);
             const u = res.data?.data || res.data;
