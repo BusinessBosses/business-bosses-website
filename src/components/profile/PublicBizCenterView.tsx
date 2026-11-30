@@ -150,8 +150,13 @@ export default function PublicBizCenterView({
   };
 
   const handleShare = async () => {
+    // Generate slug from shop name (e.g. "FolksField Global" -> "folksfield-global")
+    const shopSlug = shop?.name
+      ? shop.name.trim().toLowerCase().replace(/\s+/g, '-')
+      : user?.username || '';
+
     const url = typeof window !== 'undefined'
-      ? (user?.username ? `${window.location.origin}/biz-center/${encodeURIComponent(user.username)}` : window.location.href)
+      ? (shopSlug ? `${window.location.origin}/biz-center/${encodeURIComponent(shopSlug)}` : window.location.href)
       : '';
     if (navigator.share) {
       try {
@@ -163,7 +168,7 @@ export default function PublicBizCenterView({
       } catch {}
     } else if (navigator.clipboard) {
       await navigator.clipboard.writeText(url);
-      alert('Biz-Center link copied to clipboard!');
+      toast.success('Biz-Center link copied to clipboard!');
     }
   };
 

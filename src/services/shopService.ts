@@ -112,6 +112,38 @@ export const shopService = {
   },
 
   /**
+   * Get shop by name or slug (GET /shops/:name)
+   */
+  async getShopByName(name: string): Promise<Shop | null> {
+    try {
+      const res = await apiClient.get(`/shops/${encodeURIComponent(name)}`);
+      const data = res.data?.data || res.data;
+      if (data && data.id) {
+        return data as Shop;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Get single shop by ID (GET /shops/single/:id)
+   */
+  async getShopById(id: string): Promise<Shop | null> {
+    try {
+      const res = await apiClient.get(`/shops/single/${encodeURIComponent(id)}`);
+      const data = res.data?.data || res.data;
+      if (data && data.id) {
+        return data as Shop;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
    * Ensure user has a valid shop ID, auto-provisioning a default showcase shop if needed
    */
   async ensureUserShop(user: { uid: string; name?: string; username?: string; email?: string; photoUrl?: string; location?: string }): Promise<string> {

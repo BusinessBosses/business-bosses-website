@@ -643,9 +643,11 @@ export default function UnifiedProfileView({ initialUsername, initialUid }: Prof
                 <button
                   type="button"
                   onClick={async () => {
-                    const identifier = profileUsername || myUsername || profileUid || myUid;
+                    const shopSlug = userShop?.name
+                      ? userShop.name.trim().toLowerCase().replace(/\s+/g, '-')
+                      : profileUsername || myUsername || profileUid || myUid;
                     const storeUrl = typeof window !== 'undefined'
-                      ? `${window.location.origin}/biz-center/${encodeURIComponent(identifier)}`
+                      ? `${window.location.origin}/biz-center/${encodeURIComponent(shopSlug)}`
                       : '';
                     const storeTitle = userShop?.name || `${displayName}'s Biz Center`;
                     if (typeof navigator !== 'undefined' && navigator.share) {

@@ -77,16 +77,14 @@ export default function DedicatedBizCenterClient({
         // Case B: Identifier is a shopId or userId or username
         const cleanIdentifier = identifier.replace(/^@+/, '').trim();
 
-        // 1. Try resolving as shop ID first (UUID format)
+        // 1. Try resolving as shop ID first if in UUID format
         if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanIdentifier)) {
           try {
-            const res = await apiClient.get(`/shops/single/${encodeURIComponent(cleanIdentifier)}`);
-            const shopData = res.data?.data || res.data;
+            const shopData = await shopService.getShopById(cleanIdentifier);
             if (shopData && shopData.id) {
               resolvedShop = shopData;
-              // If shop object embeds user directly
-              if (shopData.user && isValidUserObj(shopData.user)) {
-                resolvedUser = shopData.user;
+              if ((shopData as any).user && isValidUserObj((shopData as any).user)) {
+                resolvedUser = (shopData as any).user;
               } else if (shopData.userId) {
                 try {
                   const userRes = await apiClient.get(`/users/${encodeURIComponent(shopData.userId)}`);
@@ -98,8 +96,28 @@ export default function DedicatedBizCenterClient({
           } catch {}
         }
 
-        // 2. Try resolving as user UID
-        if (!resolvedUser && (/^[A-Za-z0-9_-]{20,}$/.test(cleanIdentifier) || cleanIdentifier.length > 20)) {
+        // 2. Try resolving as Shop Name or Shop Slug (GET /shops/:name)
+        // e.g. "folksfield-global" or "FolksField Global"
+        if (!resolvedShop) {
+          try {
+            const shopData = await shopService.getShopByName(cleanIdentifier);
+            if (shopData && shopData.id) {
+              resolvedShop = shopData;
+              if ((shopData as any).user && isValidUserObj((shopData as any).user)) {
+                resolvedUser = (shopData as any).user;
+              } else if (shopData.userId) {
+                try {
+                  const userRes = await apiClient.get(`/users/${encodeURIComponent(shopData.userId)}`);
+                  const u = userRes.data?.data || userRes.data;
+                  if (isValidUserObj(u)) resolvedUser = u;
+                } catch {}
+              }
+            }
+          } catch {}
+        }
+
+        // 3. Try resolving as user UID
+        if (!resolvedShop && !resolvedUser && (/^[A-Za-z0-9_-]{20,}$/.test(cleanIdentifier) || cleanIdentifier.length > 20)) {
           try {
             const res = await apiClient.get(`/users/${encodeURIComponent(cleanIdentifier)}`);
             const u = res.data?.data || res.data;
@@ -109,8 +127,8 @@ export default function DedicatedBizCenterClient({
           } catch {}
         }
 
-        // 3. Try resolving as username
-        if (!resolvedUser) {
+        // 4. Try resolving as username
+        if (!resolvedShop && !resolvedUser) {
           try {
             const res = await apiClient.get(`/users/username/${encodeURIComponent(cleanIdentifier)}`);
             const u = res.data?.data || res.data;
@@ -120,8 +138,8 @@ export default function DedicatedBizCenterClient({
           } catch {}
         }
 
-        // 4. Try resolving directly as user id fallback
-        if (!resolvedUser) {
+        // 5. Try resolving directly as user id fallback
+        if (!resolvedShop && !resolvedUser) {
           try {
             const res = await apiClient.get(`/users/${encodeURIComponent(cleanIdentifier)}`);
             const u = res.data?.data || res.data;
