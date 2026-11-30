@@ -175,6 +175,11 @@ export const authService = {
    * Get current authenticated user profile
    */
   async getCurrentUser(): Promise<any> {
+    // If not authenticated, return null immediately without making unauthorized backend requests
+    if (!this.isAuthenticated()) {
+      return null;
+    }
+
     // 1. Return memory or cached profile immediately if available
     if (typeof window !== 'undefined') {
       try {
@@ -194,6 +199,10 @@ export const authService = {
   },
 
   async fetchAndCacheUser(): Promise<any> {
+    if (!this.isAuthenticated()) {
+      return null;
+    }
+
     try {
       const res = await apiClient.get('/users/me');
       const data = res.data?.data || (res.data?.uid || res.data?.id ? res.data : null);

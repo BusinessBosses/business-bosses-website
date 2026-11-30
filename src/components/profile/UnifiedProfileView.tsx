@@ -183,6 +183,16 @@ export default function UnifiedProfileView({ initialUsername, initialUid }: Prof
       let targetUsername = initialUsername;
       let targetUid = initialUid;
 
+      // If initialUsername is an alphanumeric UID, prioritize as targetUid
+      if (
+        targetUsername &&
+        !targetUid &&
+        (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUsername) ||
+          /^[A-Za-z0-9_-]{20,}$/.test(targetUsername))
+      ) {
+        targetUid = targetUsername;
+      }
+
       if (typeof window !== 'undefined') {
         const urlParams = new URLSearchParams(window.location.search);
         if (!targetUid && urlParams.get('id')) targetUid = urlParams.get('id') || undefined;

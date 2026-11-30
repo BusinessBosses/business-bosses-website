@@ -19,10 +19,11 @@ export default function NotFound() {
     if (typeof window !== 'undefined') {
       const pathname = window.location.pathname;
       
-      // 1. Dynamic Profile SPA routing: /profile/[username]
+      // 1. Dynamic Profile SPA routing: /profile/[username] or /profile/[uid]
       const profileMatch = pathname.match(/^\/profile\/([^/?#]+)/);
       if (profileMatch && profileMatch[1] && profileMatch[1] !== '_' && profileMatch[1] !== 'index' && profileMatch[1] !== 'settings') {
-        setProfileUsername(decodeURIComponent(profileMatch[1]));
+        const decodedParam = decodeURIComponent(profileMatch[1]);
+        setProfileUsername(decodedParam);
       }
 
       // 2. Dynamic Post SPA routing: /post/[id]

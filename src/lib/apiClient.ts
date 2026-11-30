@@ -35,10 +35,13 @@ apiClient.interceptors.response.use(
       if (typeof window !== 'undefined') {
         localStorage.removeItem(StorageEnum.AccessToken);
         localStorage.removeItem('bb_access_token');
-        // Do not redirect to login when browsing public profiles, feeds, or marketplace
+        // Do not redirect to login when browsing public profiles, biz-centers, feeds, boss-up, or marketplace
         const path = window.location.pathname;
         const isPublicPage =
+          path.startsWith('/biz-center') ||
           path.startsWith('/profile') ||
+          path.startsWith('/boss-up') ||
+          path.startsWith('/post') ||
           path.startsWith('/feed') ||
           path.startsWith('/marketplace') ||
           path.startsWith('/magazine') ||

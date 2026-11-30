@@ -67,7 +67,8 @@ export default function DedicatedBizCenterClient({
       if (!identifier || identifier === '_') {
         if (!myUser && !myUid) {
           if (typeof window !== 'undefined' && !authService.isAuthenticated()) {
-            window.location.href = '/login';
+            setErrorMsg('Please log in or visit a member Biz-Center link.');
+            setLoading(false);
             return;
           }
         }
