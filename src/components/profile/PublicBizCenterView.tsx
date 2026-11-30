@@ -76,22 +76,44 @@ export default function PublicBizCenterView({
           shopId ? shopService.getShopCustomItems(shopId).catch(() => []) : Promise.resolve([]),
         ]);
 
+        // Filter helper: item must be active, not deleted, and published
+        const isItemActive = (item: any) => {
+          if (!item) return false;
+          if (item.isDeleted === true || item.deletedAt) return false;
+          // Check isActive flag (defaults to true if undefined)
+          if (item.isActive === false || item.isActive === 0 || item.isActive === 'false') return false;
+          // Check status flag if present (e.g. published, active, draft, archived)
+          if (item.status && typeof item.status === 'string') {
+            const s = item.status.toLowerCase();
+            if (s === 'draft' || s === 'archived' || s === 'inactive' || s === 'deleted' || s === 'hidden') return false;
+          }
+          return true;
+        };
+
         // Merge and deduplicate by item ID
         const mergedProductsMap = new Map();
         [...userProducts, ...shopProducts].forEach((item) => {
-          if (item && item.id) mergedProductsMap.set(String(item.id), item);
+          if (item && item.id && isItemActive(item)) {
+            mergedProductsMap.set(String(item.id), item);
+          }
         });
 
         const mergedServicesMap = new Map();
         [...userServices, ...shopServices].forEach((item) => {
-          if (item && item.id) mergedServicesMap.set(String(item.id), item);
+          if (item && item.id && isItemActive(item)) {
+            mergedServicesMap.set(String(item.id), item);
+          }
         });
+
+        const activeCustomItems = (Array.isArray(fetchedCustomItems) ? fetchedCustomItems : []).filter(
+          (item: any) => isItemActive(item)
+        );
 
         if (isMounted) {
           if (fetchedShop) setShop(fetchedShop);
           setProducts(Array.from(mergedProductsMap.values()));
           setServices(Array.from(mergedServicesMap.values()));
-          setCustomItems(Array.isArray(fetchedCustomItems) ? fetchedCustomItems : []);
+          setCustomItems(activeCustomItems);
         }
       } catch (err) {
         console.error('Failed to load Biz-Center data:', err);
