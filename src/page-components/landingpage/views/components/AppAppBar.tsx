@@ -121,6 +121,19 @@ export default function AppAppBar({ mode, toggleColorMode }: AppAppBarProps) {
                 variant="text"
                 color="info"
                 size="medium"
+                onClick={() => router.push(RoutesPath.feed)}
+                sx={{
+                  color: pathname?.startsWith("/feed") ? "#e11d48" : "#000",
+                  fontWeight: pathname?.startsWith("/feed") ? 700 : 500,
+                  textTransform: "none",
+                }}
+              >
+                Community
+              </Button>
+              <Button
+                variant="text"
+                color="info"
+                size="medium"
                 onClick={() => router.push(RoutesPath.partners)}
                 sx={{
                   color: pathname?.startsWith("/partners") ? "#e11d48" : "#000",
@@ -251,6 +264,11 @@ export default function AppAppBar({ mode, toggleColorMode }: AppAppBarProps) {
                 </Box>
                 <MenuItem onClick={() => router.push(RoutesPath.index)}>
                   About
+                </MenuItem>
+                <MenuItem
+                  onClick={() => router.push(RoutesPath.feed)}
+                >
+                  Community
                 </MenuItem>
                 <MenuItem
                   onClick={() => router.push(RoutesPath.partners)}
