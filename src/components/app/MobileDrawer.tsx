@@ -17,6 +17,9 @@ import {
   LogOut,
   X,
   ChevronRight,
+  Info,
+  BookOpen,
+  Newspaper,
 } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { getUserProfileUrl } from '../../common/functions/getUserProfileUrl';
@@ -174,6 +177,45 @@ export default function MobileDrawer({
               <Plus className="w-4 h-4 stroke-[3]" />
               <span>Create</span>
             </button>
+          </div>
+
+          {/* Website Navigation Links (About, Become a Partner, Magazine, News) */}
+          <div className="pt-3 mt-2 border-t border-slate-100 space-y-1">
+            <p className="px-3.5 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+              Website
+            </p>
+            <Link
+              href="/"
+              onClick={onClose}
+              className="flex items-center space-x-3.5 px-3.5 py-2.5 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+            >
+              <Info className="w-4 h-4 text-slate-500 shrink-0" />
+              <span>About</span>
+            </Link>
+            <Link
+              href="/partners"
+              onClick={onClose}
+              className="flex items-center space-x-3.5 px-3.5 py-2.5 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+            >
+              <Handshake className="w-4 h-4 text-slate-500 shrink-0" />
+              <span>Become a Partner</span>
+            </Link>
+            <Link
+              href="/magazine"
+              onClick={onClose}
+              className="flex items-center space-x-3.5 px-3.5 py-2.5 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+            >
+              <BookOpen className="w-4 h-4 text-slate-500 shrink-0" />
+              <span>Magazine</span>
+            </Link>
+            <Link
+              href="/news"
+              onClick={onClose}
+              className="flex items-center space-x-3.5 px-3.5 py-2.5 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+            >
+              <Newspaper className="w-4 h-4 text-slate-500 shrink-0" />
+              <span>News</span>
+            </Link>
           </div>
         </div>
 

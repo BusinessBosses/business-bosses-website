@@ -13,7 +13,11 @@ import {
   ChevronRight,
   LogOut,
   Sparkles,
-  Bell
+  Bell,
+  Info,
+  Handshake,
+  BookOpen,
+  Newspaper
 } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { notificationService } from '../../services/notificationService';
@@ -466,6 +470,41 @@ export default function LeftUserProfileRail({ onOpenCreatePost }: LeftUserProfil
           </div>
         </div>
       )}
+
+      {/* Website Navigation Links (Back to About, Become a Partner, Magazine, News) */}
+      <div className="mt-4 pt-4 border-t border-slate-200/80 space-y-1">
+        <p className="px-2 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+          Business Bosses
+        </p>
+        <Link
+          href="/"
+          className="flex items-center space-x-2.5 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-white transition-colors"
+        >
+          <Info className="w-4 h-4 text-slate-400 shrink-0" />
+          <span>About</span>
+        </Link>
+        <Link
+          href="/partners"
+          className="flex items-center space-x-2.5 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-white transition-colors"
+        >
+          <Handshake className="w-4 h-4 text-slate-400 shrink-0" />
+          <span>Become a Partner</span>
+        </Link>
+        <Link
+          href="/magazine"
+          className="flex items-center space-x-2.5 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-white transition-colors"
+        >
+          <BookOpen className="w-4 h-4 text-slate-400 shrink-0" />
+          <span>Magazine</span>
+        </Link>
+        <Link
+          href="/news"
+          className="flex items-center space-x-2.5 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-white transition-colors"
+        >
+          <Newspaper className="w-4 h-4 text-slate-400 shrink-0" />
+          <span>News</span>
+        </Link>
+      </div>
     </aside>
   );
 }
